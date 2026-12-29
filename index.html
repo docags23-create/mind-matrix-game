@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10152b">
+<title>MIND MATRIX — Can You Beat the Brain Challenge?</title>
+<style>
+:root{--bg:#0b1020;--panel:#151d36;--panel2:#202b4b;--ink:#f6f7ff;--muted:#aeb8d8;--cyan:#52e0d0;--gold:#ffd166;--red:#ff7185}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0%,#263b68 0,#10182f 38%,var(--bg) 78%);color:var(--ink);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;min-height:100vh;padding:18px}
+main{max-width:620px;margin:0 auto}.brand{text-align:center;padding:16px 8px 20px}.brand .mark{font-size:38px}.brand h1{font-size:clamp(30px,8vw,46px);letter-spacing:3px;margin:4px 0;color:var(--cyan)}.brand p{margin:0;color:var(--muted);font-size:14px}
+.card{background:linear-gradient(160deg,#1b2748,#121a31);border:1px solid #35466f;border-radius:24px;padding:20px;box-shadow:0 18px 50px #0006}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}.pill{background:#263657;border:1px solid #405783;color:var(--cyan);border-radius:999px;padding:7px 12px;font-size:11px;font-weight:800;letter-spacing:1px}.score{font-weight:800;color:var(--gold)}
+.progress{height:7px;background:#303b59;border-radius:99px;overflow:hidden;margin:10px 0 22px}.bar{height:100%;width:0;background:linear-gradient(90deg,var(--cyan),#7c9cff);transition:width .25s}
+h2{font-size:23px;margin:0 0 8px}.hint{color:var(--muted);font-size:14px;margin:0 0 18px}.puzzle{background:#0c1429;border:1px solid #34466e;border-radius:18px;padding:20px 12px;text-align:center;margin:16px 0}.sequence{font-size:clamp(27px,8vw,42px);font-weight:800;letter-spacing:3px;line-height:1.7;overflow-wrap:anywhere}.options{display:grid;grid-template-columns:1fr 1fr;gap:11px}.option{background:#273657;color:white;border:1px solid #52668f;border-radius:15px;padding:15px 8px;font-size:23px;font-weight:800;cursor:pointer;min-height:58px;transition:.15s}.option:active{transform:scale(.98)}.option:disabled{cursor:default;opacity:.85}.option.correct{background:#155a51;border-color:var(--cyan)}.option.wrong{background:#642d42;border-color:var(--red)}
+.feedback{margin-top:16px;padding:14px;border-radius:14px;background:#0d162c;color:var(--muted);line-height:1.5;display:none}.feedback.show{display:block}.feedback strong{display:block;margin-bottom:4px;color:var(--cyan)}
+.actions{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}.btn{border:0;border-radius:14px;padding:14px 16px;font-weight:900;font-size:15px;cursor:pointer;flex:1;min-width:130px}.primary{background:var(--cyan);color:#071722}.secondary{background:#2a385a;color:white;border:1px solid #52668f}
+.center{text-align:center}.bigscore{font-size:54px;color:var(--gold);font-weight:900;margin:8px}.hidden{display:none!important}.tagline{font-size:12px;color:var(--muted);text-align:center;margin:18px 8px 4px}.shareline{font-size:13px;color:var(--muted);text-align:center;margin-top:12px}
+@media(max-width:390px){body{padding:10px}.card{padding:15px}.option{font-size:20px}}
+</style>
+</head>
+<body>
+<main>
+<header class="brand"><div class="mark">🧠⚡</div><h1>MIND MATRIX</h1><p>THINK FAST. SPOT THE PATTERN. BEAT THE MATRIX.</p></header>
+<section class="card" id="game">
+ <div class="top"><span class="pill" id="level">LEVEL 1 · EASY</span><span class="score">SCORE: <span id="score">0</span>/10</span></div>
+ <div class="progress"><div class="bar" id="bar"></div></div>
+ <h2 id="question">Can you find what comes next?</h2><p class="hint" id="instruction">Study the pattern. Choose one answer.</p>
+ <div class="puzzle"><div class="sequence" id="sequence"></div></div>
+ <div class="options" id="options"></div>
+ <div class="feedback" id="feedback"></div>
+ <div class="actions"><button class="btn primary hidden" id="next">NEXT CHALLENGE →</button></div>
+</section>
+<section class="card center hidden" id="result">
+ <div style="font-size:48px">🏆</div><h2>YOU BEAT THE MATRIX!</h2><div class="bigscore" id="finalscore">0/10</div>
+ <p id="rating">Your brain showed up!</p>
+ <p class="hint">Challenge a friend. Can they beat your score?</p>
+ <div class="actions"><button class="btn primary" id="again">PLAY AGAIN</button><button class="btn secondary" id="share">SHARE YOUR SCORE</button></div>
+ <div class="shareline" id="sharemsg"></div>
+</section>
+<p class="tagline">MIND MATRIX · A quick brain challenge for curious minds of all ages.</p>
+</main>
+<script>
+const questions=[
+{level:"LEVEL 1 · EASY",q:"Which color comes next?",hint:"Watch the repeating pattern.",seq:"🔵　🟡　🔵　🟡　🔵　?",opts:["🔵","🟡","🔴","🟢"],a:1,why:"The colors alternate blue, yellow, blue, yellow. So yellow comes next."},
+{level:"LEVEL 2 · EASY",q:"Which shape completes the pattern?",hint:"Look for the repeating group.",seq:"🔺　🔺　🔵　🔺　🔺　?",opts:["🔺","🔵","🟨","⭐"],a:1,why:"The group is triangle, triangle, circle. The next shape is a circle."},
+{level:"LEVEL 3 · EASY",q:"What number comes next?",hint:"Find the rule between each number.",seq:"2　→　4　→　8　→　16　→　?",opts:["18","24","30","32"],a:3,why:"Each number is doubled. 16 × 2 = 32."},
+{level:"LEVEL 4 · MEDIUM",q:"What comes next?",hint:"Two shapes keep taking turns.",seq:"🔺　🔷　🔺　🔷　?",opts:["🔵","🔺","🔷","🟩"],a:1,why:"Triangle and diamond alternate. The next shape is a triangle."},
+{level:"LEVEL 5 · MEDIUM",q:"Find the missing number.",hint:"Think of numbers multiplied by themselves.",seq:"1　→　4　→　9　→　16　→　?",opts:["20","24","25","36"],a:2,why:"These are square numbers: 1², 2², 3², 4². Next is 5² = 25."},
+{level:"LEVEL 6 · MEDIUM",q:"What number completes the sequence?",hint:"The amount added changes each time.",seq:"3　→　6　→　11　→　18　→　?",opts:["25","26","27","28"],a:2,why:"The increases are +3, +5, +7. Next is +9, so 18 + 9 = 27."},
+{level:"LEVEL 7 · HARD",q:"Can you crack this number pattern?",hint:"Look at pairs of consecutive numbers.",seq:"2　→　6　→　12　→　20　→　30　→　?",opts:["36","40","42","44"],a:2,why:"The pattern is 1×2, 2×3, 3×4, 4×5, 5×6. Next is 6×7 = 42."},
+{level:"LEVEL 8 · HARD",q:"Think carefully before you answer!",hint:"Every machine works at the same speed.",seq:"5 MACHINES make 5 items in 5 minutes.\n100 MACHINES make 100 items in ?",opts:["5 minutes","20 minutes","50 minutes","100 minutes"],a:0,why:"Each machine makes one item in five minutes. So 100 machines make 100 items in five minutes."},
+{level:"LEVEL 9 · EXPERT",q:"What number comes next?",hint:"The multiplier increases by one each time.",seq:"1　→　2　→　6　→　24　→　120　→　?",opts:["240","360","600","720"],a:3,why:"Multiply by 2, then 3, then 4, then 5. Next multiply 120 × 6 = 720."},
+{level:"LEVEL 10 · GENIUS",q:"FINAL MATRIX: find the missing answer!",hint:"Use the same hidden rule in every line.",seq:"2 + 3 = 10\n7 + 2 = 63\n6 + 5 = 66\n8 + 4 = ?",opts:["48","72","96","108"],a:2,why:"Multiply the first number by the sum: 8 × (8 + 4) = 96."}
+];
+let current=0,score=0,locked=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const q=questions[current];locked=false;
+ $("game").classList.remove("hidden");$("result").classList.add("hidden");
+ $("level").textContent=q.level;$("score").textContent=score;
+ $("bar").style.width=(current/questions.length*100)+"%";
+ $("question").textContent=q.q;$("instruction").textContent=q.hint;$("sequence").textContent=q.seq;
+ $("feedback").className="feedback";$("feedback").textContent="";
+ $("next").classList.add("hidden");$("next").textContent=current===9?"SEE MY RESULT":"NEXT CHALLENGE →";
+ $("options").innerHTML="";
+ q.opts.forEach((o,i)=>{const b=document.createElement("button");b.className="option";b.textContent=o;b.addEventListener("click",()=>answer(i));$("options").appendChild(b)});
+}
+function answer(i){
+ if(locked)return;locked=true;const q=questions[current],buttons=[...$("options").children],correct=i===q.a;
+ if(correct)score++;
+ buttons.forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("correct");else if(n===i)b.classList.add("wrong")});
+ $("score").textContent=score;
+ $("feedback").className="feedback show";
+ $("feedback").innerHTML="<strong>"+(correct?"CORRECT! 🎉":"NOT QUITE! 💡")+"</strong>"+q.why;
+ $("next").classList.remove("hidden");
+}
+$("next").addEventListener("click",()=>{if(current<9){current++;render()}else finish()});
+function finish(){
+ $("game").classList.add("hidden");$("result").classList.remove("hidden");
+ $("finalscore").textContent=score+"/10";
+ $("rating").textContent=score===10?"Perfect score! You cracked every challenge.":score>=7?"Excellent thinking! You have a sharp eye for patterns.":score>=4?"Good effort! Keep challenging your mind.":"Every great solver starts somewhere. Try again and beat your score!";
+ $("bar").style.width="100%";
+}
+$("again").addEventListener("click",()=>{current=0;score=0;render()});
+$("share").addEventListener("click",async()=>{
+ const msg="I scored "+score+"/10 on MIND MATRIX! 🧠⚡ Can you beat my score? Play the brain challenge!";
+ try{await navigator.clipboard.writeText(msg);$("sharemsg").textContent="Score message copied! Paste it into your Facebook, TikTok or YouTube post."}
+ catch(e){$("sharemsg").textContent=msg}
+});
+render();
+</script>
+</body>
+</html>
